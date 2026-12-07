@@ -1,0 +1,15 @@
+# Modelo de configuracao. Copie para fora do repositorio e preencha.
+#
+# Linux/macOS:  export DB_PASSWORD='...'
+# Windows:      setx DB_PASSWORD "..."
+#
+# NUNCA comite o arquivo preenchido.
+
+DB_URL=jdbc:postgresql://<host>:5432/<banco>?sslmode=require
+DB_USER=<usuario>
+DB_PASSWORD=<senha>
+
+PORT=8080
+JPA_DDL=validate
+JPA_SHOW_SQL=false
+CORS_ORIGINS=http://localhost:3000
