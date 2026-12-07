@@ -15,3 +15,8 @@ application-prod.properties
 .settings/
 .classpath
 .project
+
+# Resto de ambiente local
+__pycache__/
+graphify-out/
+*.db
