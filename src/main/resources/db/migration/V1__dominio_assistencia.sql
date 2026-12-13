@@ -23,8 +23,9 @@ CREATE TABLE clientes (
     atualizado_em   TIMESTAMP
 );
 -- Busca por nome e o filtro mais usado na tela de atendimento.
-CREATE INDEX idx_clientes_nome ON clientes (LOWER(nome));
-CREATE UNIQUE INDEX uq_clientes_cpf_cnpj ON clientes (cpf_cnpj) WHERE cpf_cnpj IS NOT NULL;
+CREATE INDEX idx_clientes_nome ON clientes (nome);
+-- UNIQUE aceita varios NULL, entao cliente sem documento nao conflita.
+CREATE UNIQUE INDEX uq_clientes_cpf_cnpj ON clientes (cpf_cnpj);
 
 CREATE TABLE tecnicos (
     id          BIGSERIAL PRIMARY KEY,
