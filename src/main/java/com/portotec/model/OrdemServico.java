@@ -1,5 +1,6 @@
 package com.portotec.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -72,6 +73,10 @@ public class OrdemServico {
 
     /* orphanRemoval: item retirado da lista some do banco. Sem isso sobram
        linhas orfas em ordem_servico_itens. */
+    /* Fora do JSON da ordem: na listagem a colecao nao e carregada, e
+       tentar serializa-la estoura com a sessao ja fechada. Os itens tem
+       recurso proprio: GET /api/ordens/{id}/itens. */
+    @JsonIgnore
     @OneToMany(mappedBy = "ordemServico", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrdemServicoItem> itens = new ArrayList<>();
 
@@ -94,7 +99,13 @@ public class OrdemServico {
         atualizadoEm = LocalDateTime.now();
     }
 
-    /** Total da ordem: soma dos itens mais a taxa de avaliacao. */
+    /** Total da ordem: soma dos itens mais a taxa de avaliacao.
+     *
+     *  Fora do JSON: Jackson chamaria este metodo ao serializar a ordem,
+     *  e percorrer os itens dispararia o carregamento da colecao LAZY com
+     *  a sessao ja fechada. O total e exposto em /api/ordens/{id}/total e
+     *  em /api/ordens/{id}/resumo, que rodam dentro da transacao. */
+    @JsonIgnore
     public BigDecimal getTotal() {
         return itens.stream()
                 .map(OrdemServicoItem::getSubtotal)

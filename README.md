@@ -151,6 +151,18 @@ Formato único, qualquer que seja a rota:
 
 ## Rodando
 
+### Sem instalar nada além do Java
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+Sobe em `http://localhost:8080` com banco em memória, schema criado pelo
+Flyway e dados fictícios já carregados. O painel abre na raiz e a API fica
+documentada em `/swagger-ui.html`.
+
+### Com PostgreSQL
+
 Nenhuma credencial fica no repositório: tudo vem de variável de ambiente.
 
 ```bash
@@ -158,11 +170,29 @@ export DB_URL='jdbc:postgresql://localhost:5432/portotec'
 export DB_USER='postgres'
 export DB_PASSWORD='...'
 
-./mvnw spring-boot:run      # sobe em :8080, Flyway cria o schema
+./mvnw spring-boot:run      # :8080, Flyway cria o schema
 ./mvnw test                 # 21 testes
 ```
 
-Veja `src/main/resources/application.properties.example`.
+### Docker
+
+```bash
+docker build -t portotec .
+docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... portotec
+```
+
+---
+
+## Painel
+
+A raiz serve uma tela em HTML, CSS e JavaScript puro, sem build: lista de
+ordens com os botões de avanço que a máquina de estados permite naquele
+momento, cadastro de cliente e de peça, e entrada, saída e ajuste de
+estoque. Serve para abrir o sistema e usar, não só ler a documentação da
+API.
+
+Sem framework de frontend porque são três telas sem estado compartilhado
+complexo — não pagam o custo de build, dependência e atualização.
 
 ---
 

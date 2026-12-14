@@ -5,6 +5,7 @@ import com.portotec.model.OrdemServicoItem;
 import com.portotec.model.StatusOrdemServico;
 import com.portotec.service.OrdemServicoService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -55,14 +56,38 @@ public class OrdemServicoController {
         return corpo;
     }
 
+    /* O corpo e um record proprio, nao a entidade. Receber a entidade
+       crua faria o @Valid reclamar do cliente, que so e ligado depois,
+       dentro do servico, a partir do clienteId. */
     @PostMapping
     public ResponseEntity<OrdemServico> abrir(@RequestParam Long clienteId,
-                                              @Valid @RequestBody OrdemServico ordem) {
-        OrdemServico salva = service.abrir(clienteId, ordem);
+                                              @Valid @RequestBody DadosNovaOrdem corpo) {
+        OrdemServico dados = new OrdemServico();
+        dados.setAtendente(corpo.atendente());
+        dados.setTipoAparelho(corpo.tipoAparelho());
+        dados.setMarca(corpo.marca());
+        dados.setModelo(corpo.modelo());
+        dados.setNumeroSerie(corpo.numeroSerie());
+        dados.setAcessorios(corpo.acessorios());
+        dados.setDefeitoDeclarado(corpo.defeitoDeclarado());
+        if (corpo.taxaAvaliacao() != null) dados.setTaxaAvaliacao(corpo.taxaAvaliacao());
+        dados.setObservacao(corpo.observacao());
+
+        OrdemServico salva = service.abrir(clienteId, dados);
         return ResponseEntity
                 .created(URI.create("/api/ordens/" + salva.getId()))
                 .body(salva);
     }
+
+    public record DadosNovaOrdem(String atendente,
+                                 String tipoAparelho,
+                                 String marca,
+                                 String modelo,
+                                 String numeroSerie,
+                                 String acessorios,
+                                 String defeitoDeclarado,
+                                 @PositiveOrZero BigDecimal taxaAvaliacao,
+                                 String observacao) { }
 
     /* PATCH, e nao PUT: a mudanca de estado altera um aspecto da ordem,
        nao substitui o recurso inteiro. */
@@ -75,6 +100,13 @@ public class OrdemServicoController {
     @PatchMapping("/{id}/tecnico")
     public OrdemServico atribuirTecnico(@PathVariable Long id, @RequestParam Long tecnicoId) {
         return service.atribuirTecnico(id, tecnicoId);
+    }
+
+    /** Itens da ordem. Recurso separado porque a listagem de ordens nao
+     *  carrega a colecao, e quem precisa dela pede explicitamente. */
+    @GetMapping("/{id}/itens")
+    public java.util.List<OrdemServicoItem> itens(@PathVariable Long id) {
+        return service.buscar(id).getItens();
     }
 
     @PostMapping("/{id}/itens")
